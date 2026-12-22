@@ -15,6 +15,7 @@ package rdmamode
 
 import (
 	"math"
+	"math/bits"
 	"runtime"
 	"sync"
 	"testing"
@@ -60,7 +61,11 @@ func TestV1ValidationCQDepthBoundary(t *testing.T) {
 	if msg := V1ValidationError(base); msg != "" {
 		t.Fatalf("MaxUint32 rejected: %q", msg)
 	}
-	base.CQDepth = math.MaxUint32 + 1
+	if bits.UintSize == 32 {
+		t.Skip("uint cannot exceed MaxUint32 on 32-bit platforms")
+	}
+	base.CQDepth = math.MaxUint32
+	base.CQDepth++
 	if msg := V1ValidationError(base); msg == "" {
 		t.Fatal("MaxUint32+1 accepted")
 	}
