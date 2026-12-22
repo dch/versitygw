@@ -1719,7 +1719,7 @@ func IAMAccessControl_TrustPolicyFederatedExactMatchAllowed(s *S3Conf) error {
 		}
 		defer cleanup()
 
-		token := mustToken(map[string]any{"iss": providerURL, "aud": defaultTestAudience[0], "sub": "user1", "exp": 9999999999})
+		token := mustToken(map[string]any{"iss": providerURL, "aud": defaultTestAudience[0], "sub": "user1", "exp": int64(9999999999)})
 		return wantTrustAllowed(s, roleArn, token)
 	})
 }
@@ -1748,7 +1748,7 @@ func IAMAccessControl_TrustPolicyFederatedWrongProviderDenied(s *S3Conf) error {
 		}
 		defer deleteOIDCProvider(root, otherProviderArn)
 
-		token := mustToken(map[string]any{"iss": otherProviderURL, "aud": defaultTestAudience[0], "sub": "user1", "exp": 9999999999})
+		token := mustToken(map[string]any{"iss": otherProviderURL, "aud": defaultTestAudience[0], "sub": "user1", "exp": int64(9999999999)})
 		return wantTrustDeniedInvalidClaims(s, roleArn, token)
 	})
 }
@@ -1777,7 +1777,7 @@ func IAMAccessControl_TrustPolicyFederatedArrayMatchesAny(s *S3Conf) error {
 		defer cleanupRole()
 
 		// A token from the *second* array entry (not the first) still matches.
-		token := mustToken(map[string]any{"iss": secondURL, "aud": defaultTestAudience[0], "sub": "user1", "exp": 9999999999})
+		token := mustToken(map[string]any{"iss": secondURL, "aud": defaultTestAudience[0], "sub": "user1", "exp": int64(9999999999)})
 		return wantTrustAllowed(s, roleArn, token)
 	})
 }
@@ -1810,7 +1810,7 @@ func IAMAccessControl_TrustPolicyNonFederatedPrincipalsIgnored(s *S3Conf) error 
 				defer deleteIAMRole(root, roleName)
 
 				roleArn := "arn:aws:iam::" + testAccountID + ":role/" + roleName
-				token := mustToken(map[string]any{"iss": "https://unused.example.com", "aud": "client1", "sub": "user1", "exp": 9999999999})
+				token := mustToken(map[string]any{"iss": "https://unused.example.com", "aud": "client1", "sub": "user1", "exp": int64(9999999999)})
 				return wantTrustDeniedNoPrincipal(s, roleArn, token)
 			}(); err != nil {
 				return fmt.Errorf("%s: %w", tc.name, err)
@@ -1838,7 +1838,7 @@ func IAMAccessControl_TrustPolicyStringEqualsSubjectExactAllowed(s *S3Conf) erro
 		}
 		defer cleanup()
 
-		token := mustToken(map[string]any{"iss": providerURL, "aud": defaultTestAudience[0], "exp": 9999999999, "sub": "repo:my-org/my-repo:ref:refs/heads/main"})
+		token := mustToken(map[string]any{"iss": providerURL, "aud": defaultTestAudience[0], "exp": int64(9999999999), "sub": "repo:my-org/my-repo:ref:refs/heads/main"})
 		return wantTrustAllowed(s, roleArn, token)
 	})
 }
@@ -1861,7 +1861,7 @@ func IAMAccessControl_TrustPolicyStringEqualsSubjectMismatchDenied(s *S3Conf) er
 		}
 		defer cleanup()
 
-		token := mustToken(map[string]any{"iss": providerURL, "aud": defaultTestAudience[0], "exp": 9999999999, "sub": "repo:my-org/other-repo:ref:refs/heads/main"})
+		token := mustToken(map[string]any{"iss": providerURL, "aud": defaultTestAudience[0], "exp": int64(9999999999), "sub": "repo:my-org/other-repo:ref:refs/heads/main"})
 		return wantTrustDeniedInvalidClaims(s, roleArn, token)
 	})
 }
@@ -1884,7 +1884,7 @@ func IAMAccessControl_TrustPolicyStringLikeBranchWildcardAllowed(s *S3Conf) erro
 		}
 		defer cleanup()
 
-		token := mustToken(map[string]any{"iss": providerURL, "aud": defaultTestAudience[0], "exp": 9999999999, "sub": "repo:my-org/my-repo:ref:refs/heads/feature-x"})
+		token := mustToken(map[string]any{"iss": providerURL, "aud": defaultTestAudience[0], "exp": int64(9999999999), "sub": "repo:my-org/my-repo:ref:refs/heads/feature-x"})
 		return wantTrustAllowed(s, roleArn, token)
 	})
 }
@@ -1908,7 +1908,7 @@ func IAMAccessControl_TrustPolicyStringLikeTagSubjectDenied(s *S3Conf) error {
 		}
 		defer cleanup()
 
-		token := mustToken(map[string]any{"iss": providerURL, "aud": defaultTestAudience[0], "exp": 9999999999, "sub": "repo:my-org/my-repo:pull_request"})
+		token := mustToken(map[string]any{"iss": providerURL, "aud": defaultTestAudience[0], "exp": int64(9999999999), "sub": "repo:my-org/my-repo:pull_request"})
 		return wantTrustDeniedInvalidClaims(s, roleArn, token)
 	})
 }
@@ -1935,7 +1935,7 @@ func IAMAccessControl_TrustPolicyAudienceCorrectAllowed(s *S3Conf) error {
 		}
 		defer cleanup()
 
-		token := mustToken(map[string]any{"iss": providerURL, "aud": "expected-aud", "sub": "user1", "exp": 9999999999})
+		token := mustToken(map[string]any{"iss": providerURL, "aud": "expected-aud", "sub": "user1", "exp": int64(9999999999)})
 		return wantTrustAllowed(s, roleArn, token)
 	})
 }
@@ -1958,7 +1958,7 @@ func IAMAccessControl_TrustPolicyAudienceIncorrectDenied(s *S3Conf) error {
 		}
 		defer cleanup()
 
-		token := mustToken(map[string]any{"iss": providerURL, "aud": "other-aud", "sub": "user1", "exp": 9999999999})
+		token := mustToken(map[string]any{"iss": providerURL, "aud": "other-aud", "sub": "user1", "exp": int64(9999999999)})
 		return wantTrustDeniedInvalidClaims(s, roleArn, token)
 	})
 }
@@ -1981,7 +1981,7 @@ func IAMAccessControl_TrustPolicyMultipleAudiencesArrayAllowed(s *S3Conf) error 
 		}
 		defer cleanup()
 
-		token := mustToken(map[string]any{"iss": providerURL, "aud": "aud-two", "sub": "user1", "exp": 9999999999})
+		token := mustToken(map[string]any{"iss": providerURL, "aud": "aud-two", "sub": "user1", "exp": int64(9999999999)})
 		return wantTrustAllowed(s, roleArn, token)
 	})
 }
@@ -2018,7 +2018,7 @@ func IAMAccessControl_TrustPolicyAudienceAndSubjectBothMustMatch(s *S3Conf) erro
 				}
 				defer cleanup()
 
-				token := mustToken(map[string]any{"iss": providerURL, "aud": tc.aud, "sub": tc.sub, "exp": 9999999999})
+				token := mustToken(map[string]any{"iss": providerURL, "aud": tc.aud, "sub": tc.sub, "exp": int64(9999999999)})
 				if tc.wantAllowed {
 					return wantTrustAllowed(s, roleArn, token)
 				}
@@ -2052,12 +2052,12 @@ func IAMAccessControl_TrustPolicyExplicitDenyStatement(s *S3Conf) error {
 		}
 		defer cleanup()
 
-		blockedToken := mustToken(map[string]any{"iss": providerURL, "aud": defaultTestAudience[0], "sub": "blocked-user", "exp": 9999999999})
+		blockedToken := mustToken(map[string]any{"iss": providerURL, "aud": defaultTestAudience[0], "sub": "blocked-user", "exp": int64(9999999999)})
 		if err := wantTrustDeniedExplicit(s, roleArn, blockedToken); err != nil {
 			return fmt.Errorf("blocked subject: %w", err)
 		}
 
-		allowedToken := mustToken(map[string]any{"iss": providerURL, "aud": defaultTestAudience[0], "sub": "someone-else", "exp": 9999999999})
+		allowedToken := mustToken(map[string]any{"iss": providerURL, "aud": defaultTestAudience[0], "sub": "someone-else", "exp": int64(9999999999)})
 		if err := wantTrustAllowed(s, roleArn, allowedToken); err != nil {
 			return fmt.Errorf("non-blocked subject: %w", err)
 		}
@@ -2091,7 +2091,7 @@ func IAMAccessControl_TrustPolicyMultipleStatementsSecondGrants(s *S3Conf) error
 		}
 		defer cleanup()
 
-		token := mustToken(map[string]any{"iss": providerURL, "aud": defaultTestAudience[0], "sub": "user1", "exp": 9999999999})
+		token := mustToken(map[string]any{"iss": providerURL, "aud": defaultTestAudience[0], "sub": "user1", "exp": int64(9999999999)})
 		return wantTrustAllowed(s, roleArn, token)
 	})
 }
@@ -2117,7 +2117,7 @@ func IAMAccessControl_TrustPolicyMissingRequiredClaimDenied(s *S3Conf) error {
 		defer cleanup()
 
 		// The token never includes an employee_id claim at all.
-		token := mustToken(map[string]any{"iss": providerURL, "aud": defaultTestAudience[0], "sub": "user1", "exp": 9999999999})
+		token := mustToken(map[string]any{"iss": providerURL, "aud": defaultTestAudience[0], "sub": "user1", "exp": int64(9999999999)})
 		return wantTrustDeniedInvalidClaims(s, roleArn, token)
 	})
 }
@@ -2289,7 +2289,7 @@ func IAMAccessControl_RolePermissionPolicyDoesNotAffectAssumptionDecision(s *S3C
 				}
 				defer cleanup()
 
-				token := mustToken(map[string]any{"iss": providerURL, "aud": defaultTestAudience[0], "sub": "user1", "exp": 9999999999})
+				token := mustToken(map[string]any{"iss": providerURL, "aud": defaultTestAudience[0], "sub": "user1", "exp": int64(9999999999)})
 				return wantTrustAllowed(s, roleArn, token)
 			}(); err != nil {
 				return fmt.Errorf("%s: %w", tc.name, err)
@@ -2320,7 +2320,7 @@ func IAMAccessControl_RoleTrustDenialIndependentOfPermissionPolicy(s *S3Conf) er
 
 		// A different subject: trust Condition fails despite the role's own
 		// permission policy granting everything.
-		token := mustToken(map[string]any{"iss": "https://unused-in-this-assertion.example.com", "aud": defaultTestAudience[0], "sub": "someone-else", "exp": 9999999999})
+		token := mustToken(map[string]any{"iss": "https://unused-in-this-assertion.example.com", "aud": defaultTestAudience[0], "sub": "someone-else", "exp": int64(9999999999)})
 		return wantTrustDeniedInvalidClaims(s, roleArn, token)
 	})
 }
@@ -2348,7 +2348,7 @@ func IAMAccessControl_CrossIdentity_UnrelatedRoleCannotBeAssumedViaWrongIssuer(s
 		}
 		defer cleanupB()
 
-		tokenForA := mustToken(map[string]any{"iss": providerAURL, "aud": defaultTestAudience[0], "sub": "user1", "exp": 9999999999})
+		tokenForA := mustToken(map[string]any{"iss": providerAURL, "aud": defaultTestAudience[0], "sub": "user1", "exp": int64(9999999999)})
 
 		if err := wantTrustAllowed(s, roleAArn, tokenForA); err != nil {
 			return fmt.Errorf("token still assumes its own role: %w", err)
@@ -2384,7 +2384,7 @@ func IAMAccessControl_CrossIdentity_AssumeRoleWithWebIdentityHasNoCallerIdentity
 		}
 		defer cleanup()
 
-		token := mustToken(map[string]any{"iss": providerURL, "aud": defaultTestAudience[0], "sub": "user1", "exp": 9999999999})
+		token := mustToken(map[string]any{"iss": providerURL, "aud": defaultTestAudience[0], "sub": "user1", "exp": int64(9999999999)})
 
 		if err := wantTrustAllowed(s, roleArn, token); err != nil {
 			return fmt.Errorf("signed with the real root credential: %w", err)
@@ -2804,7 +2804,7 @@ func runFederatedConditionCases(root *iam.Client, s *S3Conf, cases []federatedCo
 			}
 			defer cleanup()
 
-			claims := map[string]any{"iss": providerURL, "aud": defaultTestAudience[0], "sub": "user1", "exp": 9999999999}
+			claims := map[string]any{"iss": providerURL, "aud": defaultTestAudience[0], "sub": "user1", "exp": int64(9999999999)}
 			for k, v := range tc.claims {
 				claims[k] = v
 			}

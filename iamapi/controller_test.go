@@ -4714,7 +4714,7 @@ func TestIAMApiControllerAssumeRoleWithWebIdentityNoIssuerMatch(t *testing.T) {
 		`{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Principal":{"Federated":"`+providerArn+`"},"Action":"sts:AssumeRoleWithWebIdentity"}]}`)
 
 	token := webIdentityTokenWithClaims(t, map[string]any{
-		"iss": "https://different-issuer.example.com", "aud": "client1", "sub": "user1", "exp": 9999999999,
+		"iss": "https://different-issuer.example.com", "aud": "client1", "sub": "user1", "exp": int64(9999999999),
 	})
 	resp := doSTSAction(t, server, url.Values{
 		"Action":           {"AssumeRoleWithWebIdentity"},
@@ -4737,7 +4737,7 @@ func TestIAMApiControllerAssumeRoleWithWebIdentityConditionFailed(t *testing.T) 
 	// Provider matches (iss == cond.example.com) but sub doesn't satisfy the
 	// trust statement's Condition block.
 	token := webIdentityTokenWithClaims(t, map[string]any{
-		"iss": "https://cond.example.com", "aud": "client1", "sub": "someone-else", "exp": 9999999999,
+		"iss": "https://cond.example.com", "aud": "client1", "sub": "someone-else", "exp": int64(9999999999),
 	})
 	resp := doSTSAction(t, server, url.Values{
 		"Action":           {"AssumeRoleWithWebIdentity"},
@@ -4765,7 +4765,7 @@ func TestIAMApiControllerAssumeRoleWithWebIdentityExplicitDeny(t *testing.T) {
 			`"Condition":{"StringEquals":{"deny.example.com:sub":"blocked-user"}}}]}`)
 
 	token := webIdentityTokenWithClaims(t, map[string]any{
-		"iss": "https://deny.example.com", "aud": "client1", "sub": "blocked-user", "exp": 9999999999,
+		"iss": "https://deny.example.com", "aud": "client1", "sub": "blocked-user", "exp": int64(9999999999),
 	})
 	resp := doSTSAction(t, server, url.Values{
 		"Action":           {"AssumeRoleWithWebIdentity"},
@@ -4825,7 +4825,7 @@ func TestIAMApiControllerAssumeRoleWithWebIdentityStoreFailure(t *testing.T) {
 				sub = "user1"
 			}
 			token := webIdentityTokenWithClaims(t, map[string]any{
-				"iss": "https://store-down.example.com", "aud": "client1", "sub": sub, "exp": 9999999999,
+				"iss": "https://store-down.example.com", "aud": "client1", "sub": sub, "exp": int64(9999999999),
 			})
 			resp := doSTSAction(t, server, url.Values{
 				"Action":           {"AssumeRoleWithWebIdentity"},
@@ -4851,7 +4851,7 @@ func TestIAMApiControllerAssumeRoleWithWebIdentityAudienceNotInClientIDList(t *t
 		`{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Principal":{"Federated":"`+providerArn+`"},"Action":"sts:AssumeRoleWithWebIdentity"}]}`)
 
 	token := webIdentityTokenWithClaims(t, map[string]any{
-		"iss": "https://aud-mismatch.example.com", "aud": "not-the-allowed-client", "sub": "user1", "exp": 9999999999,
+		"iss": "https://aud-mismatch.example.com", "aud": "not-the-allowed-client", "sub": "user1", "exp": int64(9999999999),
 	})
 	resp := doSTSAction(t, server, url.Values{
 		"Action":           {"AssumeRoleWithWebIdentity"},
@@ -4873,7 +4873,7 @@ func TestIAMApiControllerAssumeRoleWithWebIdentityEmptyClientIDList(t *testing.T
 		`{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Principal":{"Federated":"`+providerArn+`"},"Action":"sts:AssumeRoleWithWebIdentity"}]}`)
 
 	token := webIdentityTokenWithClaims(t, map[string]any{
-		"iss": "https://no-clients.example.com", "aud": "anything", "sub": "user1", "exp": 9999999999,
+		"iss": "https://no-clients.example.com", "aud": "anything", "sub": "user1", "exp": int64(9999999999),
 	})
 	resp := doSTSAction(t, server, url.Values{
 		"Action":           {"AssumeRoleWithWebIdentity"},
@@ -4900,7 +4900,7 @@ func TestIAMApiControllerAssumeRoleWithWebIdentityMultiplePrincipalsInArray(t *t
 		`{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Principal":{"Federated":["`+otherProviderArn+`","`+matchingProviderArn+`"]},"Action":"sts:AssumeRoleWithWebIdentity"}]}`)
 
 	token := webIdentityTokenWithClaims(t, map[string]any{
-		"iss": "https://127.0.0.3", "aud": "client1", "sub": "user1", "exp": 9999999999,
+		"iss": "https://127.0.0.3", "aud": "client1", "sub": "user1", "exp": int64(9999999999),
 	})
 	resp := doSTSAction(t, server, url.Values{
 		"Action":           {"AssumeRoleWithWebIdentity"},
@@ -4933,7 +4933,7 @@ func TestIAMApiControllerAssumeRoleWithWebIdentityIDPCommunicationError(t *testi
 		`{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Principal":{"Federated":"`+providerArn+`"},"Action":"sts:AssumeRoleWithWebIdentity"}]}`)
 
 	token := webIdentityTokenWithClaims(t, map[string]any{
-		"iss": "https://127.0.0.1", "aud": "client1", "sub": "user1", "exp": 9999999999,
+		"iss": "https://127.0.0.1", "aud": "client1", "sub": "user1", "exp": int64(9999999999),
 	})
 	resp := doSTSAction(t, server, url.Values{
 		"Action":           {"AssumeRoleWithWebIdentity"},
